@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.akkytta.syndicate",
+      "sha256_cert_fingerprints": [
+        "96:68:33:EB:3B:F4:4D:B4:79:59:73:D9:16:2D:57:1A:6B:28:51:08:C1:23:BD:F3:0E:6B:44:A0:B8:8E:71:BF"
+      ]
+    }
+  }
+]
