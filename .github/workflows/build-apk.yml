@@ -28,11 +28,21 @@ jobs:
         env:
           KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          printf '%s' "$KEYSTORE" | tr -d '[:space:]' | base64 --decode > android-keystore.jks
-          test -s android-keystore.jks || (echo "Decoded keystore is empty" && exit 1)
-          keytool -list -keystore android-keystore.jks -storepass "$STORE_PASSWORD" >/dev/null
-          echo "Signing keystore decoded and validated."
+          fail() { echo "::error::$1"; exit 1; }
+          printf '%s' "$KEYSTORE" | tr -d '[:space:]' | base64 --decode > android-keystore.jks \
+            || fail "ANDROID_KEYSTORE_BASE64 is not valid Base64"
+          test -s android-keystore.jks || fail "Decoded keystore is empty"
+          keytool -list -keystore android-keystore.jks -storepass:env STORE_PASSWORD >/dev/null \
+            || fail "Cannot open keystore: wrong ANDROID_KEYSTORE_PASSWORD or not a keystore file"
+          keytool -certreq -alias syndicate -keystore android-keystore.jks \
+            -storepass:env STORE_PASSWORD -keypass:env KEY_PASSWORD >/dev/null \
+            || fail "Alias syndicate is missing or ANDROID_KEY_PASSWORD is wrong"
+          ACTUAL=$(keytool -list -v -alias syndicate -keystore android-keystore.jks -storepass:env STORE_PASSWORD | awk '/SHA256:/{print $2; exit}')
+          EXPECTED=$(grep -oE '([0-9A-F]{2}:){31}[0-9A-F]{2}' .well-known/assetlinks.json | head -1)
+          test "$ACTUAL" = "$EXPECTED" || fail "Wrong key: fingerprint $ACTUAL does not match assetlinks.json"
+          echo "Signing key verified."
       - name: Generate Android project
         env:
           BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
