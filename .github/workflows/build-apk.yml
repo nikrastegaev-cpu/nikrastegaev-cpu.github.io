@@ -60,10 +60,12 @@ jobs:
           BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           set -o pipefail
+          cp -r "$ANDROID_HOME/licenses" "$RUNNER_TEMP/licenses"
           docker run --rm \
             -e BUBBLEWRAP_KEYSTORE_PASSWORD \
             -e BUBBLEWRAP_KEY_PASSWORD \
             -v "$PWD:/workspace" -w /workspace \
+            -v "$RUNNER_TEMP/licenses:/root/.bubblewrap/android_sdk/licenses" \
             ghcr.io/googlechromelabs/bubblewrap:latest \
             build --skipPwaValidation --manifest=twa-manifest.json \
             --signingKeyPath=android-keystore.jks --signingKeyAlias=syndicate 2>&1 | tee build.log || {
