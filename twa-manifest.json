@@ -1,0 +1,33 @@
+{
+  "packageId": "com.akkytta.syndicate",
+  "host": "nikrastegaev-cpu.github.io",
+  "name": "1st Syndicate",
+  "launcherName": "Syndicate",
+  "display": "standalone",
+  "orientation": "portrait",
+  "themeColor": "#f4f6fa",
+  "themeColorDark": "#0e1621",
+  "navigationColor": "#f4f6fa",
+  "navigationColorDark": "#0e1621",
+  "backgroundColor": "#f4f6fa",
+  "startUrl": "/syndicate-/",
+  "iconUrl": "https://nikrastegaev-cpu.github.io/syndicate-/flag-512.png",
+  "webManifestUrl": "https://nikrastegaev-cpu.github.io/syndicate-/manifest.json",
+  "enableNotifications": true,
+  "enableSiteSettingsShortcut": true,
+  "fallbackType": "customtabs",
+  "minSdkVersion": 24,
+  "appVersion": "1.0.0",
+  "appVersionCode": 1,
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "android-keystore.jks",
+    "alias": "syndicate"
+  },
+  "fingerprints": [
+    {
+      "name": "Syndicate release key",
+      "value": "96:68:33:EB:3B:F4:4D:B4:79:59:73:D9:16:2D:57:1A:6B:28:51:08:C1:23:BD:F3:0E:6B:44:A0:B8:8E:71:BF"
+    }
+  ]
+}
