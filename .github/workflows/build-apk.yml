@@ -59,13 +59,21 @@ jobs:
           BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          set -o pipefail
           docker run --rm \
             -e BUBBLEWRAP_KEYSTORE_PASSWORD \
             -e BUBBLEWRAP_KEY_PASSWORD \
             -v "$PWD:/workspace" -w /workspace \
             ghcr.io/googlechromelabs/bubblewrap:latest \
             build --skipPwaValidation --manifest=twa-manifest.json \
-            --signingKeyPath=android-keystore.jks --signingKeyAlias=syndicate
+            --signingKeyPath=android-keystore.jks --signingKeyAlias=syndicate 2>&1 | tee build.log || {
+            MSG=$(grep -A14 -m1 'What went wrong' build.log || tail -n 20 build.log)
+            MSG=${MSG//'%'/'%25'}
+            MSG=${MSG//$'\r'/}
+            MSG=${MSG//$'\n'/'%0A'}
+            echo "::error title=Build error::$MSG"
+            exit 1
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: Syndicate-Android
