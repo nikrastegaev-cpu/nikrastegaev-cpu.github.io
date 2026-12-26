@@ -8,7 +8,7 @@ on:
       - ".github/workflows/build-apk.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -84,3 +84,16 @@ jobs:
             app-release-bundle.aab
           if-no-files-found: error
           retention-days: 30
+
+      - name: Prepare stable APK filename
+        run: cp app-release-signed.apk Syndicate.apk
+      - name: Publish APK download
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-latest
+          name: Syndicate Android
+          files: Syndicate.apk
+          overwrite_files: true
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
