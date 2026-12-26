@@ -85,12 +85,14 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+      - name: Prepare stable APK filename
+        run: cp app-release-signed.apk Syndicate.apk
       - name: Publish APK download
         uses: softprops/action-gh-release@v2
         with:
           tag_name: android-latest
           name: Syndicate Android
-          files: app-release-signed.apk
+          files: Syndicate.apk
           overwrite_files: true
           make_latest: true
         env:
